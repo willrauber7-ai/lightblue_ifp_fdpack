@@ -1,0 +1,36 @@
+WeaponData
+{
+	Mods
+	{
+		pas_tone_sonar
+		{
+
+		}
+		fd_sonar_duration
+		{
+
+		}
+		fd_sonar_damage_amp
+		{
+		}
+
+		tcp_smoke
+		{
+			"projectile_trail_effect_0"						"P_wpn_grenade_smoke_trail"
+		}
+		tcp_gravity
+		{
+			"regen_ammo_refill_rate"						"16.667"
+			"charge_cooldown_time"							"12.0"
+		}
+
+		tcp_fd_update_northstar_4
+		{
+
+		}
+		tcp_fd_update_legion_4
+		{
+
+		}
+	}
+}

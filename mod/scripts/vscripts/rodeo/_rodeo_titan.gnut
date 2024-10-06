@@ -1248,6 +1248,11 @@ void function TryBatteryStyleRodeo( entity rodeoPilot, entity rodeoTitan, entity
 
 		if ( classicRodeo ) // classic rodeo triggered!
 		{
+			if ( PlayerWantsToThrowNukeGrenade( rodeoPilot ) )
+			{
+				waitthread PlayerAppliesBatteryPack( rodeoPilot, rodeoTitan, titanSoul, rodeoPackage )
+				return
+			}
 			// try to remove waitthread, do blocking call. will it fix sequence issues?
 			//waitthread ClassicRodeoThink( rodeoPilot, titanSoul, rodeoPackage )
 			//WaitForever()
@@ -1559,7 +1564,7 @@ void function PlayerAppliesBatteryPack_DelayedClearSyncedEntity( entity rodeoPil
 void function PlayerAppliesBatteryPack( entity rodeoPilot, entity rodeoTitan, entity titanSoul, RodeoPackageStruct rodeoPackage )
 {
 	#if MP
-		if( ClassicRodeo_IsEnabled() ) // special checks!
+		if( ClassicRodeo_IsEnabled() && !PlayerWantsToThrowNukeGrenade( rodeoPilot ) ) // special checks!
 		{
 			if( ClassicRodeo_IsPlayerApplyingBatteryPack( rodeoPilot ) ) // defensive fix
 				return
@@ -1586,7 +1591,8 @@ void function PlayerAppliesBatteryPack( entity rodeoPilot, entity rodeoTitan, en
 		battery.Hide() //Hide it because the animation has a battery model already
 	#endif
 	// modified: respawn didn't do this, but I think this looks better
-	Battery_StopFX( battery ) // hide fx, since we actually not using this battery
+	if( IsValid( battery ) )
+		Battery_StopFX( battery ) // hide fx, since we actually not using this battery
 
 	entity rodeoPanel = titanSoul.soul.batteryContainer
 
@@ -1610,7 +1616,8 @@ void function PlayerAppliesBatteryPack( entity rodeoPilot, entity rodeoTitan, en
 		tempBattery3p.SetSkin( 2 )
 	}
 	// modified: respawn didn't do this, but I think this looks better
-	Battery_StartFX( tempBattery3p ) // start fx on fake battery
+	if( IsValid( battery ) )
+		Battery_StartFX( tempBattery3p ) // start fx on fake battery
 
 	rodeoPilot.p.rodeoAnimTempProps.append( tempBattery3p )
 	rodeoPilot.p.rodeoAnimTempProps.append( tempBattery1p )
@@ -1961,14 +1968,45 @@ void function Rodeo_GiveBatteryToPlayer( entity player )
 void function Burnmeter_AmpedBattery( entity player )
 {
 	#if MP
-	Burnmeter_EmergencyBattery( player )
-	entity battery = GetBatteryOnBack( player )
+	for( int i = 5; i > 0; i-- )
+	{
+		entity battery = Rodeo_CreateBatteryPack()
 
-	if ( battery == null ) // not ideal but at least the game won't crash
-		return
+		if ( !PlayerHasMaxBatteryCount( player ) )
+		{
+			Rodeo_OnTouchBatteryPack_Internal( player, battery )
+			continue
+		}
 
-	battery.SetSkin( 2 ) // yellow - CHANGE SKIN TO ORANGE someday
-	Battery_StartFX( battery )
+		//Based off ThrowBattery
+		vector ornull thrownSpot = CalculateSpotForThrownBattery( player, battery )
+
+		if ( thrownSpot == null )
+			thrownSpot = player.GetOrigin()
+
+		expect vector( thrownSpot )
+
+		vector viewVector = player.GetViewVector()
+
+		//printt( "viewVector: " + viewVector )
+		//battery.SetPhysics( MOVETYPE_FLYGRAVITY )
+
+		battery.SetParent( player ) //HACK: Clear Ground Entity of battery. Not really sure why this is needed
+		battery.ClearParent()
+
+		battery.SetAngles( < 0, 0, 0 > )
+		battery.SetOrigin( thrownSpot )
+
+		vector playerVel = player.GetVelocity()
+		vector verticalAdjustment = < 0, 0, 0 >
+		if ( playerVel.z == 0 )
+			verticalAdjustment = < 0, 0, 100 >
+
+		vector batteryVel = playerVel + viewVector * 50 + verticalAdjustment
+		battery.SetVelocity( batteryVel )
+		battery.SetSkin( RandomInt( 2 ) == 0 ? 0 : 2 )	// 50% Yellow, 50% Green
+		Battery_StartFX( battery )
+	}
 	#endif
 }
 

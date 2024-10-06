@@ -200,42 +200,36 @@ void function OnPlayerKilled( entity victim, entity attacker, var damageInfo )
 		return
 	if( attacker == victim || attacker.GetTeam() == victim.GetTeam() )
 		return
-//	if( victim.IsNPC() && !victim.IsTitan() )
-//		return
 
-	attacker.s.KillStreak += 1
-	attacker.s.TotalKills += 1
-	if( victim.IsPlayer() )
-		attacker.s.KillStreakNoNPC += 1
+	int score = 1
+	if( !victim.IsHuman() )
+		score = 4
 
-	if( attacker.s.TotalKills % file.nukeTitan == 0 )
+	for( int i = score; i > 0; i-- )
 	{
-		attacker.s.NukeTitan += 1
-		NSSendAnnouncementMessageToPlayer( attacker, "獲得核武泰坦！", "鐵馭狀態下按 泰坦輔助技能鍵（默認為G） 打開菜單！", < 255, 0, 0 >, 255, 5 )
-	}
-	if( attacker.s.TotalKills % file.cruiseMissile == 0 )
-	{
-		attacker.s.CruiseMissile += 1
-		NSSendAnnouncementMessageToPlayer( attacker, "獲得巡飛彈！", "鐵馭狀態下按 泰坦輔助技能鍵（默認為G） 打開菜單！", < 255, 0, 0 >, 255, 5 )
-	}
-	if( attacker.s.KillStreak == file.scp018 )	// player only can get one time SCP-018 in once respawn
-	{
-		attacker.s.SCP018 += 1
-		NSSendAnnouncementMessageToPlayer( attacker, "獲得彈力球！", "鐵馭狀態下按 泰坦輔助技能鍵（默認為G） 打開菜單！", < 255, 0, 0 >, 255, 5 )
-	}
-	if( attacker.s.KillStreak == file.orbitalStrike )	// player only can get one time OrbitalStrike in once respawn
-	{
-		attacker.s.OrbitalStrike += 1
-		NSSendAnnouncementMessageToPlayer( attacker, "獲得軌道打擊！", "鐵馭狀態下按 泰坦輔助技能鍵（默認為G） 打開菜單！", < 255, 0, 0 >, 255, 5 )
-	}
-	if( attacker.s.KillStreak == file.vtol )
-	{
-		//vtol features
-	}
-	if( attacker.s.KillStreakNoNPC == file.nuclearBomb )
-	{
-		attacker.s.HaveNuclearBomb <- true
-		NSSendAnnouncementMessageToPlayer( attacker, "折疊時空武器已就緒", "鐵馭狀態下按 泰坦輔助技能鍵（默認為G） 打開菜單！", < 255, 0, 0 >, 255, 6 )
+		attacker.s.KillStreak += 1
+		attacker.s.TotalKills += 1
+
+		if( attacker.s.TotalKills % file.nukeTitan == 0 )
+		{
+			attacker.s.NukeTitan += 1
+			NSSendAnnouncementMessageToPlayer( attacker, "獲得核武泰坦！", "鐵馭狀態下按 泰坦輔助技能鍵（默認為G） 打開菜單！", < 255, 0, 0 >, 255, 5 )
+		}
+		if( attacker.s.TotalKills % file.cruiseMissile == 0 )
+		{
+			attacker.s.CruiseMissile += 1
+			NSSendAnnouncementMessageToPlayer( attacker, "獲得巡飛彈！", "鐵馭狀態下按 泰坦輔助技能鍵（默認為G） 打開菜單！", < 255, 0, 0 >, 255, 5 )
+		}
+		if( attacker.s.KillStreak % file.scp018 == 0 )	// player only can get one time SCP-018 in once respawn // no more in fd now
+		{
+			attacker.s.SCP018 += 1
+			NSSendAnnouncementMessageToPlayer( attacker, "獲得彈力球！", "鐵馭狀態下按 泰坦輔助技能鍵（默認為G） 打開菜單！", < 255, 0, 0 >, 255, 5 )
+		}
+		if( attacker.s.KillStreak % file.orbitalStrike == 0 )	// player only can get one time OrbitalStrike in once respawn // no more in fd now
+		{
+			attacker.s.OrbitalStrike += 1
+			NSSendAnnouncementMessageToPlayer( attacker, "獲得軌道打擊！", "鐵馭狀態下按 泰坦輔助技能鍵（默認為G） 打開菜單！", < 255, 0, 0 >, 255, 5 )
+		}
 	}
 }
 

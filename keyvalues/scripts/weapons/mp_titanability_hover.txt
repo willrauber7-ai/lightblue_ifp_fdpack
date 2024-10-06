@@ -1,0 +1,28 @@
+WeaponData
+{
+	Mods
+	{
+		pas_defensive_core
+		{
+		}
+
+		dev_mod_low_recharge
+		{
+		}
+
+		burn_mod_titan_smoke
+		{
+		}
+
+		tcp_super_hover
+		{
+			"regen_ammo_refill_rate"						"16.667"
+			"fire_duration"   								"1.0"
+		}
+
+		tcp_fd_update_northstar_5
+		{
+			"regen_ammo_refill_rate"						"+3.333"
+		}
+	}
+}

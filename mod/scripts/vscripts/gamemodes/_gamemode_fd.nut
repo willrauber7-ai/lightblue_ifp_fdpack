@@ -155,6 +155,8 @@ const array<string> DROPPOD_EXIT_ANIMS_POV = [
 	"ptpov_droppod_exit_back_L"
 ]
 
+int minPlayerNum = 4
+
 void function GamemodeFD_Init()
 {
 	PrecacheModel( MODEL_ATTRITION_BANK )
@@ -315,6 +317,14 @@ void function GamemodeFD_Init()
 			SetAILethality( eAILethality.High )
 			break
 	}
+
+	AddChatCommandCallback( "!fs", ForcedStart )
+}
+
+bool function ForcedStart( entity player, array<string> args )
+{
+	minPlayerNum = 0
+	return false
 }
 
 void function ScoreEvent_SetupScoreValuesForFrontierDefense()
@@ -667,7 +677,7 @@ void function StartFDMatch()
 void function mainGameLoop()
 {
 	float warntime
-	while( GetPlayerArrayOfTeam( TEAM_MILITIA ).len() <= GetConVarInt( "ns_fd_min_numplayers_to_start" ) - 1 )
+	while( GetPlayerArrayOfTeam( TEAM_MILITIA ).len() < minPlayerNum )
 	{
 		if ( Time() > warntime )
 		{
@@ -676,6 +686,8 @@ void function mainGameLoop()
 		}
 		WaitFrame()
 	}
+
+	minPlayerNum = 0
 
 	startHarvester()
 	int currentWave = GetGlobalNetInt( "FD_currentWave" )
@@ -698,7 +710,7 @@ void function mainGameLoop()
 	for ( currentWave = GetGlobalNetInt( "FD_currentWave" ); currentWave < WaveSpawnEvents.len(); currentWave++ )
 	{
 		//Wait per wave as well
-		while( GetPlayerArrayOfTeam( TEAM_MILITIA ).len() <= GetConVarInt( "ns_fd_min_numplayers_to_start" ) - 1 )
+		while( GetPlayerArrayOfTeam( TEAM_MILITIA ).len() < minPlayerNum )
 		{
 			if ( Time() > warntime )
 			{
@@ -708,6 +720,8 @@ void function mainGameLoop()
 			}
 			WaitFrame()
 		}
+
+		minPlayerNum = 0
 
 		if ( file.waveRestart )
 		{
@@ -993,6 +1007,7 @@ bool function runWave( int waveIndex, bool shouldDoBuyTime )
 		if ( FD_PlayersHaveRestartsLeft() )
 		{
 			FD_DecrementRestarts() //Decrement restarts in here to avoid issues
+			minPlayerNum = 4
 			foreach ( entity player in GetPlayerArray() )
 				Highlight_ClearFriendlyHighlight( player ) //Clear Highlight for dropship animation
 		}
@@ -1926,8 +1941,6 @@ void function FD_PlayerRespawnThreaded( entity player )
 		return
 	}
 
-	if ( file.dropshipState == eDropshipState.Returning || file.playersInShip >= 4 || GetGameState() != eGameState.Playing || !GetGlobalNetBool( "FD_waveActive" ) || GetConVarBool( "ns_fd_disable_respawn_dropship" ) || file.isLiveFireMap || file.dropshipSpawnPosition == < 0, 0, 0 > )
-	{
 		//Teleport player to a more reliable location if they spawn on ground, some maps picks too far away spawns from the Harvester and Shop (i.e Colony, Homestead, Drydock)
 		if ( IsValidPlayer( player ) && !player.IsTitan() )
 		{
@@ -1942,8 +1955,7 @@ void function FD_PlayerRespawnThreaded( entity player )
 			else
 				thread FD_SpawnPlayerDroppod( player )
 		}
-		return
-	}
+	/*
 
 	if ( file.dropshipState == eDropshipState.Idle )
 		thread FD_DropshipSpawnDropship()
@@ -1961,7 +1973,7 @@ void function FD_PlayerRespawnThreaded( entity player )
 		thread FirstPersonSequence( idleSequence, player, file.dropship )
 		file.playersInDropship.append( player )
 		file.playersInShip++
-	}
+	}*/
 }
 
 
@@ -2632,7 +2644,7 @@ void function GamemodeFD_OnPlayerKilled( entity victim, entity attacker, var dam
 	victim.s.currentKillstreak = 0
 	victim.s.lastKillTime = 0.0
 	victim.s.currentTimedKillstreak = 0
-	victim.s.hasPermenantAmpedWeapons = false
+	victim.s.hasPermenantAmpedWeapons <- false
 
 	if ( victim.GetTeam() == TEAM_IMC && attacker.IsPlayer() && attacker.GetTeam() == TEAM_MILITIA && GetGlobalNetBool( "FD_waveActive" ) ) //Give money to Militia players killing IMC players
 	{
@@ -3194,7 +3206,7 @@ bool function FD_PlayerInDropship( entity player )
 
 void function FD_SpawnPlayerDroppod( entity player )
 {
-	vector PodOrigin = file.DropPodSpawns.getrandom()
+	vector PodOrigin = TryFindBestRespawnPoint( player.GetTeam(), SpawnPoints_GetTitan() ).GetOrigin()
 	int PodAngle = RandomIntRange( 0, 359 )
 	int animIdx = RandomIntRange( 0, 3 )
 
@@ -3206,7 +3218,7 @@ void function FD_SpawnPlayerDroppod( entity player )
 	player.SetParent( pod, "ATTACH", true )
 	HolsterAndDisableWeapons( player )
 
-	FirstPersonSequenceStruct podSequence
+	/*FirstPersonSequenceStruct podSequence
 	podSequence.firstPersonAnim = DROPPOD_IDLE_ANIMS_POV[animIdx]
 	podSequence.thirdPersonAnim = DROPPOD_IDLE_ANIMS[animIdx]
 	podSequence.attachment = "ATTACH"
@@ -3214,11 +3226,11 @@ void function FD_SpawnPlayerDroppod( entity player )
 	podSequence.hideProxy = false
 	podSequence.viewConeFunction = ViewConeRampFree
 
-	thread FirstPersonSequence( podSequence, player, pod )
+	thread FirstPersonSequence( podSequence, player, pod )*/
 	waitthread LaunchAnimDropPod( pod, "pod_testpath", PodOrigin, < 0, PodAngle, 0 > )
 	thread DropPodActiveThink( pod )
 
-	if ( IsValidPlayer( player ) )
+	/*if ( IsValidPlayer( player ) )
 	{
 		podSequence.firstPersonAnim = DROPPOD_EXIT_ANIMS_POV[animIdx]
 		podSequence.thirdPersonAnim = DROPPOD_EXIT_ANIMS[animIdx]
@@ -3229,7 +3241,7 @@ void function FD_SpawnPlayerDroppod( entity player )
 		podSequence.viewConeFunction = ViewConeRampFree
 
 		waitthread FirstPersonSequence( podSequence, player, pod )
-	}
+	}*/
 
 	if ( IsValidPlayer( player ) ) //Double check for crash sanity stuff after wait
 	{
@@ -3584,7 +3596,9 @@ void function ShowWaitingForMorePlayers()
 {
 	#if SERVER
 	foreach ( entity player in GetPlayerArray() )
-		NSSendAnnouncementMessageToPlayer( player, "#HUD_WAITING_FOR_PLAYERS_BASIC", "Minimum of: " + GetConVarInt( "ns_fd_min_numplayers_to_start" ) + " to start", < 255, 255, 255 >, 50, 5 )
+		NSSendAnnouncementMessageToPlayer( player, "#HUD_WAITING_FOR_PLAYERS_BASIC", "Minimum of: " + minPlayerNum + " to start", < 255, 255, 255 >, 50, 5 )
+	foreach( ent in GetPlayerArray() )
+		Chat_ServerPrivateMessage( ent, "\x1b[32m输入 \x1b[36m!fs \x1b[32m强制开始游戏", false, false )
 	#endif
 }
 

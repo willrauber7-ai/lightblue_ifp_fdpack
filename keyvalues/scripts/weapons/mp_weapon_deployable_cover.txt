@@ -1,0 +1,32 @@
+WeaponData
+{
+	"OnWeaponPrimaryAttack"							"OnWeaponPrimaryAttack_deployable_cover"
+
+	Mods
+	{
+		amped_wall
+		{
+
+		}
+		pas_power_cell
+		{
+		}
+
+		amped_tacticals
+		{
+		}
+
+		smoke_trap
+		{
+			"fire_duration"									"0.1"
+			"regen_ammo_refill_rate"						"2"
+		}
+
+		tcp_fd_update_northstar_3
+		{
+			"fire_mode"   									"offhand_instant"
+			"regen_ammo_refill_rate"						"8.333"
+			"fire_duration"									"0.1"
+		}
+	}
+}

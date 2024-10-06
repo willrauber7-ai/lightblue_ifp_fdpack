@@ -40,7 +40,7 @@ void function LoadedInits_Init()
 	PilotShield_Init()
 
 	// 打乱队伍
-	TeamShuffle_Init()
+//	TeamShuffle_Init()
 
 	// 使用此函数关闭一代训牛术
 	//ClassicRodeo_SetEnabled( false )
@@ -77,4 +77,13 @@ void function LoadedInits_Init()
 
 	// DEV: 跟踪泰坦使用频次和记录各泰坦的kd
 	//DevTrackUsage_Init()
+
+	SetKillStreakData({
+		nukeTitan = 16
+		cruiseMissile = 30
+		vtol = 10
+		orbitalStrike = 28
+		scp018 = 12
+		nuclearBomb = 20
+	})
 }
