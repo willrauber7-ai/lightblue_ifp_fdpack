@@ -3598,7 +3598,7 @@ void function ShowWaitingForMorePlayers()
 	foreach ( entity player in GetPlayerArray() )
 		NSSendAnnouncementMessageToPlayer( player, "#HUD_WAITING_FOR_PLAYERS_BASIC", "Minimum of: " + minPlayerNum + " to start", < 255, 255, 255 >, 50, 5 )
 	foreach( ent in GetPlayerArray() )
-		Chat_ServerPrivateMessage( ent, "\x1b[32m输入 \x1b[36m!fs \x1b[32m强制开始游戏", false, false )
+		Chat_ServerPrivateMessage( ent, LB_IFP_Translate( ent, "\x1b[32mType \x1b[36m!fs \x1b[32mto force-start the game", "\x1b[32mDigite \x1b[36m!fs \x1b[32mpara forçar o início da partida" ), false, false )
 	#endif
 }
 
